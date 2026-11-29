@@ -55,19 +55,17 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
         st.error("⚠️ 終止日期必須晚於起始日期！")
     else:
         summary_list, roi_dict, dd_dict, rolling_stats_list = [], {}, {}, []
-
         yearly_series_list = []
-
         rolling_curves = {k: {} for k in ROLLING_WINDOWS.keys()}
 
         calc_queue = [(t, format_label(t)) for t in tickers]
         if bench_ticker and bench_ticker not in tickers:
-            bench_label = f"🏁 [基準] {bench_choice.split(' ')[1]}"
+            bench_label = f"🏁 [基準] {bench_choice.split(' ')}"
             calc_queue.append((bench_ticker, bench_label))
         else:
             bench_label = format_label(bench_ticker) if bench_ticker else None
 
-                with st.spinner("📡 正在抓取歷史資料並計算風險與滾動報酬..."):
+        with st.spinner("📡 正在抓取歷史資料並計算風險與滾動報酬..."):
             for ticker, display_name in calc_queue:
                 full_series = fetch_full_history(ticker)
                 if full_series.empty:
@@ -87,7 +85,6 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
                 summary_list.append(s_row)
                 roi_dict[display_name], dd_dict[display_name] = r_ser, d_ser
 
-
         if summary_list or rolling_stats_list:
             df_roi, df_dd = pd.DataFrame(roi_dict), pd.DataFrame(dd_dict)
             if not df_roi.empty:
@@ -96,7 +93,8 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
             st.session_state.calc_results = {
                 "summary": pd.DataFrame(summary_list), "roi": df_roi, "dd": df_dd,
                 "rolling_stats": pd.DataFrame(rolling_stats_list),
-                "rolling_curves": rolling_curves, "bench_label": bench_label, "yearly": pd.DataFrame(yearly_series_list)
+                "rolling_curves": rolling_curves, "bench_label": bench_label,
+                "yearly": pd.DataFrame(yearly_series_list)
             }
 
 
