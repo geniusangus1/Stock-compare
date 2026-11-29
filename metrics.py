@@ -86,3 +86,13 @@ def calc_period_metrics(series_close: pd.Series, display_name: str, rf_rate: flo
     }
     roi_series = (series_close / start_price - 1) * 100
     return summary_row, roi_series, drawdown_pct
+
+def calc_yearly_returns(full_series: pd.Series, display_name: str) -> pd.Series:
+    # 依日曆年度分組，計算每年首個交易日至最後交易日的含息報酬率 (%)
+    yearly_groups = full_series.groupby(full_series.index.year)
+    yr_ret = {}
+    for year, group in yearly_groups:
+        if len(group) >= 2:
+            ret = (float(group.iloc[-1]) / float(group.iloc) - 1) * 100
+            yr_ret[str(year)] = round(ret, 2)
+    return pd.Series(yr_ret, name=display_name)
