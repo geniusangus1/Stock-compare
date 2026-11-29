@@ -62,7 +62,6 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
         if bench_ticker and bench_ticker not in tickers:
             bench_label = f"🏁 {bench_choice}"
 
-
             calc_queue.append((bench_ticker, bench_label))
         else:
             bench_label = format_label(bench_ticker) if bench_ticker else None
