@@ -165,7 +165,7 @@ if st.session_state.calc_results is not None:
         st.subheader("🌊 回撤走勢水下圖（Underwater Plot, %）")
         st.plotly_chart(build_chart(df_dd, "回撤幅度 (%)", bench_label, sel_date), use_container_width=True, config={"displayModeBar": False})
 
-        df_yearly = res.get("yearly", pd.DataFrame())
+    df_yearly = res.get("yearly", pd.DataFrame())
     if not df_yearly.empty:
         st.divider()
         st.subheader("📅 歷年單年度含息報酬率比較（%）")
