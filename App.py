@@ -60,7 +60,9 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
 
         calc_queue = [(t, format_label(t)) for t in tickers]
         if bench_ticker and bench_ticker not in tickers:
-            bench_label = f"🏁 [基準] {bench_choice.split(' ')[1]}"
+            short_bench = bench_choice.partition(" ")[2].partition(" (")[0]
+            bench_label = f"🏁 [基準] {short_bench}"
+
 
             calc_queue.append((bench_ticker, bench_label))
         else:
