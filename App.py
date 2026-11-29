@@ -60,8 +60,8 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
 
         calc_queue = [(t, format_label(t)) for t in tickers]
         if bench_ticker and bench_ticker not in tickers:
-            short_bench = bench_choice.replace("🇹🇼 ", "").replace("🇺🇸 ", "").replace(" (^TWII - 不含息)", "").replace(" (含息大盤替代)", "").replace(" (^GSPC)", "").replace(" (^NDX)", "")
-            bench_label = f"🏁 [基準] {short_bench}"
+            bench_label = f"🏁 {bench_choice}"
+
 
             calc_queue.append((bench_ticker, bench_label))
         else:
