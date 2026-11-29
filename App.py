@@ -67,7 +67,7 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
         else:
             bench_label = format_label(bench_ticker) if bench_ticker else None
 
-        with st.spinner("📡 正在抓取歷史資料並計算風險與滾動報酬..."):
+                with st.spinner("📡 正在抓取歷史資料並計算風險與滾動報酬..."):
             for ticker, display_name in calc_queue:
                 full_series = fetch_full_history(ticker)
                 if full_series.empty:
@@ -75,7 +75,7 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
                     continue
 
                 rolling_stats_list.append(calc_rolling_stats(full_series, display_name, rolling_curves))
-yearly_series_list.append(calc_yearly_returns(full_series, display_name))
+                yearly_series_list.append(calc_yearly_returns(full_series, display_name))
 
                 mask = (full_series.index.date >= start_date) & (full_series.index.date <= end_date)
                 series_close = full_series.loc[mask]
@@ -86,6 +86,7 @@ yearly_series_list.append(calc_yearly_returns(full_series, display_name))
                 s_row, r_ser, d_ser = calc_period_metrics(series_close, display_name)
                 summary_list.append(s_row)
                 roi_dict[display_name], dd_dict[display_name] = r_ser, d_ser
+
 
         if summary_list or rolling_stats_list:
             df_roi, df_dd = pd.DataFrame(roi_dict), pd.DataFrame(dd_dict)
