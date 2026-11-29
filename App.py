@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from etf_config import BENCHMARK_OPTIONS, ROLLING_WINDOWS, format_label, get_categorized_etfs
-from metrics import calc_period_metrics, calc_rolling_stats, fetch_full_history
+from metrics import calc_period_metrics, calc_rolling_stats, calc_yearly_returns, fetch_full_history
 
 st.set_page_config(page_title="多檔 ETF 報酬率與風險比較", page_icon="📈", layout="wide")
 st.title("📈 多檔 ETF 區間報酬率與回撤比較")
@@ -55,6 +55,9 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
         st.error("⚠️ 終止日期必須晚於起始日期！")
     else:
         summary_list, roi_dict, dd_dict, rolling_stats_list = [], {}, {}, []
+
+        yearly_series_list = []
+
         rolling_curves = {k: {} for k in ROLLING_WINDOWS.keys()}
 
         calc_queue = [(t, format_label(t)) for t in tickers]
@@ -72,6 +75,7 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
                     continue
 
                 rolling_stats_list.append(calc_rolling_stats(full_series, display_name, rolling_curves))
+yearly_series_list.append(calc_yearly_returns(full_series, display_name))
 
                 mask = (full_series.index.date >= start_date) & (full_series.index.date <= end_date)
                 series_close = full_series.loc[mask]
@@ -91,8 +95,9 @@ if st.button("🚀 開始計算與疊圖比較", type="primary", use_container_w
             st.session_state.calc_results = {
                 "summary": pd.DataFrame(summary_list), "roi": df_roi, "dd": df_dd,
                 "rolling_stats": pd.DataFrame(rolling_stats_list),
-                "rolling_curves": rolling_curves, "bench_label": bench_label
+                "rolling_curves": rolling_curves, "bench_label": bench_label, "yearly": pd.DataFrame(yearly_series_list)
             }
+
 
 # 4. 視覺化呈現
 def build_chart(df, y_title, bench_label, active_date=None):
@@ -160,6 +165,14 @@ if st.session_state.calc_results is not None:
         st.subheader("🌊 回撤走勢水下圖（Underwater Plot, %）")
         st.plotly_chart(build_chart(df_dd, "回撤幅度 (%)", bench_label, sel_date), use_container_width=True, config={"displayModeBar": False})
 
+        df_yearly = res.get("yearly", pd.DataFrame())
+    if not df_yearly.empty:
+        st.divider()
+        st.subheader("📅 歷年單年度含息報酬率比較（%）")
+        st.caption("💡 橫向列出各年度完整報酬（最近年份在最左側），方便觀察空頭年（如 2022）抗跌度與多頭年爆發力。")
+        df_yearly_sorted = df_yearly.reindex(sorted(df_yearly.columns, reverse=True), axis=1)
+        st.dataframe(df_yearly_sorted, use_container_width=True)
+
     if not df_rolling_stats.empty:
         st.divider()
         st.subheader("🔄 歷史滾動報酬與正報酬勝率（上市以來完整統計）")
@@ -173,7 +186,6 @@ if st.session_state.calc_results is not None:
             * **高 / 低（極端年化報酬）**：歷史上運氣最好（買在低點）與最差（買在高點）的**年化報酬率 (CAGR)**。若「五年低」仍是正數，代表這檔標的具備極強的長期修復與抗跌能力。
             """)
 
-
         sel_win = st.radio("📈 選擇滾動報酬走勢週期：", options=list(ROLLING_WINDOWS.keys()), index=1, horizontal=True)
         curve_dict = rolling_curves.get(sel_win, {})
         if curve_dict:
@@ -185,4 +197,3 @@ if st.session_state.calc_results is not None:
             st.plotly_chart(build_chart(df_roll, y_lbl, bench_label), use_container_width=True, config={"displayModeBar": False})
         else:
             st.info(f"ℹ️ 目前勾選的標的掛牌時間皆未滿 **{sel_win}**，請改選較短週期。")
-
