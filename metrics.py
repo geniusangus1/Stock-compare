@@ -1,3 +1,4 @@
+# metrics.py
 import datetime
 import numpy as np
 import pandas as pd
@@ -7,7 +8,6 @@ from etf_config import ROLLING_WINDOWS
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_full_history(ticker: str) -> pd.Series:
-    # 改用明確的 start 日期取代 period="max"，避免 Yahoo API 出現 query exceeds 1000 bytes 錯誤
     end_dt = datetime.date.today() + datetime.timedelta(days=1)
     try:
         t_obj = yf.Ticker(ticker)
@@ -24,7 +24,6 @@ def fetch_full_history(ticker: str) -> pd.Series:
 
     series_close.index = pd.to_datetime(series_close.index).tz_localize(None)
     return series_close
-
 
 def calc_rolling_stats(full_series: pd.Series, display_name: str, rolling_curves: dict) -> dict:
     roll_row = {
@@ -45,6 +44,15 @@ def calc_rolling_stats(full_series: pd.Series, display_name: str, rolling_curves
             roll_row[f"{win_label} 勝率"] = "-"
             roll_row[f"{win_label} 高/低"] = "-"
     return roll_row
+
+def calc_yearly_returns(full_series: pd.Series, display_name: str) -> pd.Series:
+    yearly_groups = full_series.groupby(full_series.index.year)
+    yr_ret = {}
+    for year, group in yearly_groups:
+        if len(group) >= 2:
+            ret = (float(group.iloc[-1]) / float(group.iloc[0]) - 1) * 100
+            yr_ret[str(year)] = round(ret, 2)
+    return pd.Series(yr_ret, name=display_name)
 
 def calc_period_metrics(series_close: pd.Series, display_name: str, rf_rate: float = 0.015):
     start_actual_date = series_close.index[0]
@@ -86,13 +94,3 @@ def calc_period_metrics(series_close: pd.Series, display_name: str, rf_rate: flo
     }
     roi_series = (series_close / start_price - 1) * 100
     return summary_row, roi_series, drawdown_pct
-
-def calc_yearly_returns(full_series: pd.Series, display_name: str) -> pd.Series:
-    yearly_groups = full_series.groupby(full_series.index.year)
-    yr_ret = {}
-    for year, group in yearly_groups:
-        if len(group) >= 2:
-            ret = (float(group.iloc[-1]) / float(group.iloc) - 1) * 100
-            yr_ret[str(year)] = round(ret, 2)
-    return pd.Series(yr_ret, name=display_name)
-
